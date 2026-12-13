@@ -281,14 +281,41 @@ async function sendDemoPost() {
 }
 
 async function scheduleNextPost() {
-  try {
-    await sendDemoPost();
-  } catch (error) {
-    console.error("Could not send demo post:", error.message);
-  }
+  const now = new Date();
 
-  setTimeout(scheduleNextPost, 450000);
+  const [hour, minute, second] = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tashkent",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(now).split(":").map(Number);
+
+  if (hour >= 8 && hour < 23) {
+    try {
+      await sendDemoPost();
+    } catch (error) {
+      console.error("Could not send demo post:", error.message);
+    }
+
+    setTimeout(scheduleNextPost, 450000);
+  } else {
+    const currentSeconds = hour * 3600 + minute * 60 + second;
+    const morningSeconds = 8 * 3600;
+
+    const delay = (
+      hour < 8
+        ? morningSeconds - currentSeconds
+        : 86400 - currentSeconds + morningSeconds
+    ) * 1000 - now.getMilliseconds();
+
+    console.log("Bot ertalab soat 08:00 gacha kutmoqda");
+
+    setTimeout(scheduleNextPost, delay);
+  }
 }
+
+scheduleNextPost();
 
 console.log("Demo bot started. Interval: 30 seconds.");
 
